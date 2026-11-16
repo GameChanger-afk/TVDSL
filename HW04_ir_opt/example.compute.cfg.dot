@@ -1,0 +1,11 @@
+digraph "compute" {
+  node [shape=box, fontname=monospace];
+  "entry" [label="entry:\lx = add a a\lbr > b 0 L1 L3\l"];
+  "entry" -> "L1";
+  "entry" -> "L3";
+  "L1" [label="L1:\lresult = mov x\ljmp L2\l"];
+  "L1" -> "L2";
+  "L3" [label="L3:\lresult = mov x\ljmp L2\l"];
+  "L3" -> "L2";
+  "L2" [label="L2:\lret result\l"];
+}

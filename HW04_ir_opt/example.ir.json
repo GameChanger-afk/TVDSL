@@ -1,0 +1,196 @@
+{
+  "passes": [
+    "alg",
+    "const",
+    "cse",
+    "dce"
+  ],
+  "functions": {
+    "compute": {
+      "params": [
+        [
+          "a",
+          "int"
+        ],
+        [
+          "b",
+          "int"
+        ]
+      ],
+      "returns": [
+        [
+          "result",
+          "int"
+        ]
+      ],
+      "locals": [],
+      "types": {
+        "a": "int",
+        "b": "int",
+        "result": "int",
+        "%t1": "int"
+      },
+      "before": {
+        "code": [
+          {
+            "op": "label",
+            "dst": null,
+            "args": [],
+            "aux": "entry"
+          },
+          {
+            "op": "add",
+            "dst": "%t1",
+            "args": [
+              "a",
+              0
+            ],
+            "aux": null
+          },
+          {
+            "op": "mul",
+            "dst": "x",
+            "args": [
+              2,
+              "%t1"
+            ],
+            "aux": null
+          },
+          {
+            "op": "br",
+            "dst": null,
+            "args": [
+              "b",
+              0
+            ],
+            "aux": [
+              ">",
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "op": "add",
+            "dst": "result",
+            "args": [
+              "x",
+              0
+            ],
+            "aux": null
+          },
+          {
+            "op": "jmp",
+            "dst": null,
+            "args": [],
+            "aux": "L2"
+          },
+          {
+            "op": "mul",
+            "dst": "result",
+            "args": [
+              "x",
+              1
+            ],
+            "aux": null
+          },
+          {
+            "op": "ret",
+            "dst": null,
+            "args": [
+              "result"
+            ],
+            "aux": null
+          }
+        ],
+        "metrics": {
+          "instrs": 7,
+          "blocks": 4,
+          "temps": 1,
+          "colors": 1
+        }
+      },
+      "after": {
+        "code": [
+          {
+            "op": "label",
+            "dst": null,
+            "args": [],
+            "aux": "entry"
+          },
+          {
+            "op": "add",
+            "dst": "x",
+            "args": [
+              "a",
+              "a"
+            ],
+            "aux": null
+          },
+          {
+            "op": "br",
+            "dst": null,
+            "args": [
+              "b",
+              0
+            ],
+            "aux": [
+              ">",
+              "L1",
+              "L3"
+            ]
+          },
+          {
+            "op": "mov",
+            "dst": "result",
+            "args": [
+              "x"
+            ],
+            "aux": null
+          },
+          {
+            "op": "jmp",
+            "dst": null,
+            "args": [],
+            "aux": "L2"
+          },
+          {
+            "op": "mov",
+            "dst": "result",
+            "args": [
+              "x"
+            ],
+            "aux": null
+          },
+          {
+            "op": "ret",
+            "dst": null,
+            "args": [
+              "result"
+            ],
+            "aux": null
+          }
+        ],
+        "metrics": {
+          "instrs": 6,
+          "blocks": 4,
+          "temps": 0,
+          "colors": 0
+        },
+        "coloring": {},
+        "cfg": {
+          "entry": [
+            "L1",
+            "L3"
+          ],
+          "L1": [
+            "L2"
+          ],
+          "L3": [
+            "L2"
+          ],
+          "L2": []
+        }
+      }
+    }
+  }
+}

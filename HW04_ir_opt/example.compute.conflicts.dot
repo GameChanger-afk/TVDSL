@@ -1,0 +1,3 @@
+graph "compute" {
+  node [style=filled, colorscheme=set312];
+}

@@ -1,0 +1,27 @@
+# optimizations: alg,const,cse,dce
+
+== compute ==
+-- IR before --
+entry:
+  %t1 = add a 0
+  x = mul 2 %t1
+  br > b 0 L1 L3
+  result = add x 0
+  jmp L2
+  result = mul x 1
+  ret result
+-- IR after --
+entry:
+  x = add a a
+  br > b 0 L1 L3
+  result = mov x
+  jmp L2
+  result = mov x
+  ret result
+-- temporary coloring --
+  (none)
+-- metrics (before -> after) --
+  instrs     7 ->    6
+  blocks     4 ->    4
+  temps      1 ->    0
+  colors     1 ->    0
