@@ -1,0 +1,5 @@
+function conflicts(a: int, b: int)
+    returns result: int
+{
+    result = (a + 1) * (b + 2);
+}

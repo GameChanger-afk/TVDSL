@@ -267,18 +267,19 @@ def reachable(blocks):
 
 
 def flatten(blocks):
+    referenced = set()
+    for block in blocks:
+        for instruction in block.instrs:
+            if instruction.op == "jmp":
+                referenced.add(instruction.aux)
+            elif instruction.op == "br":
+                referenced.update(instruction.aux[1:])
     result = []
     for index, block in enumerate(blocks):
         instructions = list(block.instrs)
         if (instructions and instructions[-1].op == "jmp" and index + 1 < len(blocks)
                 and instructions[-1].aux == blocks[index + 1].label):
             instructions.pop()
-        referenced = set()
-        for ins in instructions:
-            if ins.op == "jmp":
-                referenced.add(ins.aux)
-            elif ins.op == "br":
-                referenced.update(ins.aux[1:])
         if index == 0 or block.label in referenced:
             result.append(Instr("label", aux=block.label))
         result.extend(instructions)
@@ -494,6 +495,94 @@ def compile_text(text, passes):
                            "bb0": before, "bb1": after, "m0": m0, "m1": m1,
                            "graph": graph, "colors": colors})
     return result, []
+
+
+def execute_ir(function, arguments=None, functions=None):
+    """Execute a generated IR function for optimization-equivalence checks."""
+    arguments = arguments or {}
+    functions = functions or {}
+    values = {name: arguments[name] for name, _ in function.params if name in arguments}
+    missing = [name for name, _ in function.params if name not in values]
+    if missing:
+        raise ValueError(f"missing arguments: {', '.join(missing)}")
+    instructions = function.code
+    labels = {item.aux: index for index, item in enumerate(instructions)
+              if item.op == "label"}
+
+    def value(operand):
+        return values[operand] if isinstance(operand, str) else operand
+
+    def assign(destination, result):
+        destinations = destination if isinstance(destination, list) else [destination]
+        results = result if isinstance(result, (list, tuple)) else [result]
+        if len(destinations) != len(results):
+            raise RuntimeError("IR result count does not match destinations")
+        values.update(zip(destinations, results))
+
+    pc, steps = 0, 0
+    while pc < len(instructions):
+        steps += 1
+        if steps > 100000:
+            raise RuntimeError("IR execution exceeded 100000 steps")
+        instruction = instructions[pc]
+        op = instruction.op
+        args = [value(item) for item in instruction.args]
+        if op == "label":
+            pc += 1
+        elif op == "mov":
+            assign(instruction.dst, args[0])
+            pc += 1
+        elif op in ("add", "sub", "mul", "div"):
+            assign(instruction.dst, wrap(ALU[op](*args)))
+            pc += 1
+        elif op == "neg":
+            assign(instruction.dst, wrap(-args[0]))
+            pc += 1
+        elif op == "not":
+            assign(instruction.dst, not args[0])
+            pc += 1
+        elif op.startswith("logic_"):
+            logic = op[6:]
+            if logic == "implies":
+                result = (not args[0]) or args[1]
+            elif logic == "and":
+                result = args[0] and args[1]
+            elif logic == "or":
+                result = args[0] or args[1]
+            else:
+                raise RuntimeError(f"unsupported IR operation: {op}")
+            assign(instruction.dst, result)
+            pc += 1
+        elif op == "aload":
+            assign(instruction.dst, args[0][args[1]])
+            pc += 1
+        elif op == "aupd":
+            args[0][args[1]] = args[2]
+            pc += 1
+        elif op == "alen":
+            assign(instruction.dst, len(args[0]))
+            pc += 1
+        elif op == "br":
+            comparison, true_label, false_label = instruction.aux
+            target = true_label if CMP[comparison](args[0], args[1]) else false_label
+            pc = labels[target]
+        elif op == "jmp":
+            pc = labels[instruction.aux]
+        elif op == "call":
+            if instruction.aux not in functions:
+                raise RuntimeError(f"unknown function: {instruction.aux}")
+            called = functions[instruction.aux]
+            result = execute_ir(called, dict(zip(
+                (name for name, _ in called.params), args)), functions)
+            assign(instruction.dst, result)
+            pc += 1
+        elif op == "ret":
+            return tuple(value(item) for item in instruction.args)
+        elif op == "trap":
+            raise RuntimeError("IR trap reached")
+        else:
+            raise RuntimeError(f"unsupported IR operation: {op}")
+    raise RuntimeError("IR function ended without ret")
 
 
 def text_report(results, passes):
