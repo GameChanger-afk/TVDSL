@@ -1,0 +1,35 @@
+PASS S1 ACK only at timer 1
+PASS S2 ACK only while waiting
+PASS S3 timeout only at T
+PASS L1: every waiting path eventually reaches done_ok or done_to
+PASS C1 AG(waiting -> AF(done_ok or done_to))
+EXPECTED FAIL L2: an execution can lose every ACK
+  prefix to a waiting request from initial:
+  -> client=idle req=FALSE ack=FALSE timer=0
+  Input send=TRUE lose=FALSE
+  -> client=waiting req=TRUE ack=FALSE timer=0
+  Input send=FALSE lose=TRUE
+  -> client=waiting req=FALSE ack=FALSE timer=1
+  continuation to a cycle without success:
+  Input send=FALSE lose=FALSE
+  -> client=waiting req=FALSE ack=FALSE timer=2
+  Input send=FALSE lose=FALSE
+  -> client=waiting req=FALSE ack=FALSE timer=3
+  Input send=FALSE lose=FALSE
+  -> client=done_to req=FALSE ack=FALSE timer=3
+  Input send=FALSE lose=FALSE
+  -> client=idle req=FALSE ack=FALSE timer=0
+  <loop starts at client=idle req=FALSE ack=FALSE timer=0>
+  Input send=FALSE lose=FALSE
+  -> client=idle req=FALSE ack=FALSE timer=0
+PASS C2 EF(client=done_ok): shortest witness
+  -> client=idle req=FALSE ack=FALSE timer=0
+  Input send=TRUE lose=FALSE
+  -> client=waiting req=TRUE ack=FALSE timer=0
+  Input send=FALSE lose=FALSE
+  -> client=waiting req=FALSE ack=TRUE timer=1
+  Input send=FALSE lose=FALSE
+  -> client=done_ok req=FALSE ack=FALSE timer=1
+EXPECTED FALSE P6 EF(done_ok & timer=T): 0 reachable target states
+  invariant client=done_ok -> timer=1: PASS
+Explored 8 reachable states and 32 input transitions.

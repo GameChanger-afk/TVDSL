@@ -1,0 +1,58 @@
+function sum_to_n(n: int)
+    requires n >= 0
+    returns r: int
+    ensures 2 * r == n * (n - 1)
+    uses i: int, s: int
+{
+    i = 0;
+    s = 0;
+    while (i < n)
+        invariant 0 <= i and i <= n and 2 * s == i * (i - 1)
+    {
+        s = s + i;
+        i = i + 1;
+    }
+    r = s;
+}
+
+function absolute(x: int)
+    returns r: int
+    ensures r >= 0 and r * r == x * x
+{
+    if (x < 0) {
+        r = -x;
+    } else {
+        r = x;
+    }
+}
+
+function maximum(a: int, b: int)
+    returns r: int
+    ensures r == a and a >= b or r == b and b > a
+{
+    if (a >= b) {
+        r = a;
+    } else {
+        r = b;
+    }
+}
+
+function gcd(a: int, b: int)
+    requires a > 0 and b > 0
+    returns g: int
+    ensures g > 0 and gcd(g, 0) == gcd(a, b)
+    uses x: int, y: int
+{
+    x = a;
+    y = b;
+    while (x != y)
+        invariant x > 0 and y > 0 and gcd(x, y) == gcd(a, b)
+    {
+        if (x > y) {
+            x = x - y;
+        } else {
+            y = y - x;
+        }
+    }
+    g = x;
+}
